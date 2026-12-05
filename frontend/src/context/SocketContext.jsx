@@ -86,13 +86,40 @@ export const SocketProvider = ({ children }) => {
       }
     });
 
+    // Manual retry timer: socket.io stops retrying after an auth rejection,
+    // a server-initiated disconnect, or exhausted attempts. Keep trying with
+    // a fresh token so the UI never sticks on "Reconnecting...".
+    let manualRetry = null;
+    const scheduleManualRetry = () => {
+      if (manualRetry || newSocket.active || newSocket.connected) return;
+      manualRetry = setTimeout(() => {
+        manualRetry = null;
+        if (!newSocket.connected) newSocket.connect();
+      }, 5000);
+    };
+
+    newSocket.on('connect', () => {
+      if (manualRetry) { clearTimeout(manualRetry); manualRetry = null; }
+    });
+
     newSocket.on('disconnect', (reason) => {
       setSocketStatus('disconnected');
       setOnlineUsers([]);
+      if (reason === 'io server disconnect') scheduleManualRetry();
     });
 
     newSocket.on('connect_error', () => {
-      setSocketStatus('reconnecting');
+      if (newSocket.active) {
+        setSocketStatus('reconnecting');
+      } else {
+        setSocketStatus('disconnected');
+        scheduleManualRetry();
+      }
+    });
+
+    newSocket.io.on('reconnect_failed', () => {
+      setSocketStatus('disconnected');
+      scheduleManualRetry();
     });
 
     newSocket.io.on('reconnect_attempt', () => {
@@ -138,6 +165,7 @@ export const SocketProvider = ({ children }) => {
     setSocket(newSocket);
 
     return () => {
+      if (manualRetry) clearTimeout(manualRetry);
       newSocket.disconnect();
       socketRef.current = null;
       setSocketStatus('disconnected');

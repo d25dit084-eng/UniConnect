@@ -1,3 +1,4 @@
+import { assetUrl } from '../utils/assetUrl';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -225,9 +226,7 @@ export const PostCard = ({ post: initialPost, onPostDeleted }) => {
         <div className="post-media-container">
           <img
             src={
-              post.media[0].startsWith('http')
-                ? post.media[0]
-                : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${post.media[0]}`
+              assetUrl(post.media[0])
             }
             alt={post.title}
             width="600"

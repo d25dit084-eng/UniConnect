@@ -1,3 +1,4 @@
+import { assetUrl } from '../utils/assetUrl';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -151,9 +152,7 @@ export const SettingsPage = () => {
             <div style={{ margin: '5px 0' }}>
               <img
                 src={
-                  user.avatar.startsWith('http')
-                    ? user.avatar
-                    : `${import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000'}${user.avatar}`
+                  assetUrl(user.avatar)
                 }
                 alt="Avatar Preview"
                 style={{ width: '50px', height: '50px', border: '1px solid #000' }}
@@ -220,7 +219,7 @@ export const SettingsPage = () => {
           <ul style={{ listStyle: 'none' }}>
             {blockedUsers.map((b) => (
               <li key={b._id} className="blocked-user-item">
-                <span>u/{b.username}</span>
+                <span>u/{b.username?.replace('u/', '')}</span>
                 <button
                   type="button"
                   onClick={() => handleUnblock(b.username)}

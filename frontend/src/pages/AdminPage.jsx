@@ -208,7 +208,7 @@ export const AdminPage = () => {
                           </span>
                         ) : rep.reporter?.username ? (
                           <>
-                            u/{rep.reporter.username}
+                            u/{rep.reporter.username?.replace('u/', '')}
                             <br />
                             <span style={{ fontSize: '9px', color: '#666' }}>
                               {rep.reporter?.email}

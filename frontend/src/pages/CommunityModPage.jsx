@@ -437,7 +437,7 @@ export const CommunityModPage = () => {
                       </div>
                       {rep.reporter && (
                         <div style={{ marginTop: '2px', color: '#64748b' }}>
-                          Reported by: u/{rep.reporter.username}
+                          Reported by: u/{rep.reporter.username?.replace('u/', '')}
                         </div>
                       )}
                       {rep.moderationNote && (

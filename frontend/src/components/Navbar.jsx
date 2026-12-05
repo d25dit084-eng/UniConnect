@@ -114,7 +114,7 @@ export const Navbar = () => {
                     aria-haspopup="true"
                     aria-expanded={showDropdown}
                   >
-                    u/{user?.username} ▼
+                    u/{user?.username?.replace('u/', '')} ▼
                   </button>
                   {showDropdown && (
                     <div className="navbar-dropdown" role="menu">
